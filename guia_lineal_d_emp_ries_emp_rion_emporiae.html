@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ca" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Guia d'Empúries · Empòrion & Emporiae</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (alta llegibilitat al sol) + Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            sand: {
+              50: '#FAF8F5',
+              100: '#F2EDE2',
+              200: '#E5DCC8',
+              300: '#D0C1A0',
+            },
+            aegean: {
+              600: '#1D4E89',
+              700: '#153A66',
+              800: '#0E2747',
+            },
+            terracotta: {
+              500: '#C85A32',
+              600: '#A54320',
+              100: '#FCECE6',
+            },
+            olive: {
+              600: '#49663E',
+              100: '#EBF2E8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Barra de desplaçament discreta per a les píndoles mòbils */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mode Directe: plega el context profund per escanejar ràpid caminant, amb desplegable individual */
+    body.live-mode .deep-context-box {
+      display: none;
+    }
+    body.live-mode .stop-card.expanded .deep-context-box {
+      display: block;
+    }
+    body:not(.live-mode) .live-expand-btn {
+      display: none;
+    }
+
+    /* Seguretat per a mòbils amb barra inferior (iOS/Android) */
+    .pb-safe {
+      padding-bottom: max(5.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Impressió / PDF net */
+    @media print {
+      .no-print { display: none !important; }
+      body.live-mode .deep-context-box { display: block !important; }
+      .stop-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+
+<body class="bg-sand-50 text-slate-900 font-sans antialiased selection:bg-terracotta-100 selection:text-terracotta-600 pb-safe overflow-x-hidden">
+
+  <!-- ==================== CAPÇALERA COMPACTA MOBILE-FIRST ==================== -->
+  <header class="sticky top-0 z-40 bg-sand-50/95 backdrop-blur-md border-b border-sand-200/90 shadow-sm no-print">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-5 pt-2.5 pb-2">
+      <!-- Fila 1: Marca mínima + selector de vista -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-aegean-800 text-sand-50 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6h16M5 6c0 1.5 1 2 2 2s2-.5 2-2M15 6c0 1.5 1 2 2 2s2-.5 2-2M7 8v10M12 8v10M17 8v10M4 18h16M3 21h18"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-serif font-bold text-sm sm:text-base text-aegean-800 leading-none truncate">EMPÒRION · EMPORIAE</h1>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="w-16 sm:w-24 h-1.5 bg-sand-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-aegean-600 to-terracotta-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+              </div>
+              <span id="progress-text" class="text-[11px] font-semibold text-slate-600 tabular-nums">0/18</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selector Complet (estudi) vs Directe (compacte en marxa) -->
+        <div class="flex items-center bg-sand-200/80 p-0.5 rounded-xl shrink-0" role="group" aria-label="Mode de lectura">
+          <button id="btn-study-mode" onclick="setMode('study')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-aegean-800 shadow-sm">
+            📚 Complet
+          </button>
+          <button id="btn-live-mode" onclick="setMode('live')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-aegean-800">
+            ⚡ Directe
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila 2: Navegació horitzontal molt àgil per a polze en mòbil -->
+    <nav class="border-t border-sand-200/60 bg-white/80">
+      <div class="max-w-3xl mx-auto px-3.5 sm:px-5 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <a href="#claus" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-sand-100 text-slate-800 hover:bg-aegean-700 hover:text-white transition whitespace-nowrap">🧭 Claus</a>
+        <a href="#timeline" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-sand-100 text-slate-800 hover:bg-aegean-700 hover:text-white transition whitespace-nowrap">⏳ Cronologia</a>
+        <a href="#bloc-neapolis" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-aegean-600/10 text-aegean-800 hover:bg-aegean-700 hover:text-white transition whitespace-nowrap">1. Neàpolis</a>
+        <a href="#bloc-museu" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 hover:bg-amber-600 hover:text-white transition whitespace-nowrap">2. Museu</a>
+        <a href="#bloc-romana" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-terracotta-100 text-terracotta-600 hover:bg-terracotta-600 hover:text-white transition whitespace-nowrap">3. Ciutat Romana</a>
+        <a href="#bloc-exterior" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-olive-100 text-olive-600 hover:bg-olive-600 hover:text-white transition whitespace-nowrap">4. Moll i Palaiàpolis</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== CONTINGUT PRINCIPAL ==================== -->
+  <main class="max-w-3xl mx-auto px-3.5 sm:px-5 pt-4 sm:pt-6 space-y-8">
+
+    <!-- HERO EDITORIAL COMPACTE -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-aegean-800 via-aegean-700 to-slate-900 text-sand-50 p-5 sm:p-7 shadow-md">
+      <div class="relative z-10">
+        <div class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-sand-200 mb-3">
+          <span>📍 MAC Empúries · L'Escala</span>
+          <span>•</span>
+          <span>18 parades lineals (~2h 45m)</span>
+        </div>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold leading-tight mb-2.5">
+          Guia de camp d'Empúries: Grècia, Roma i el Mediterrani antic
+        </h2>
+        <p class="text-sand-100/90 text-sm sm:text-[15px] leading-relaxed">
+          L'únic jaciment de la Península Ibèrica on conviuen cara a cara una <strong>polis grega (Empòrion)</strong> i una <strong>ciutat romana (Emporiae)</strong>. Fes servir <strong>📚 Complet</strong> per llegir tot el context i les connexions històriques, i passa a <strong>⚡ Directe</strong> al jaciment per veure només dades clau, curiositats i fotos (amb desplegable ràpid).
+        </p>
+
+        <!-- Dades pràctiques ultra compactes -->
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+            <div class="font-bold text-sand-200">🕒 Horari d'hivern</div>
+            <div class="text-sand-100/90 mt-0.5">10:00 – 17:00 h (taquilla tanca 16:30 h).</div>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+            <div class="font-bold text-sand-200">🖼️ Fotos interactives</div>
+            <div class="text-sand-100/90 mt-0.5">Toca qualsevol imatge de la guia per ampliar-la a pantalla completa.</div>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+            <div class="font-bold text-sand-200">🧭 Ordre real del recinte</div>
+            <div class="text-sand-100/90 mt-0.5">Neàpolis → Museu → Ciutat Romana → Moll Grec → Sant Martí.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CLAUS ESTRUCTURALS + MAPA ESQUEMÀTIC ==================== -->
+    <section id="claus" class="scroll-mt-28 space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand-200 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta-600">Context general abans de caminar</span>
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-aegean-800 mt-0.5 mb-4">🧭 4 claus per entendre Empúries d'un sol cop</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm leading-relaxed">
+          <div class="rounded-2xl bg-aegean-600/5 border border-aegean-600/15 p-4">
+            <div class="font-bold text-aegean-800 mb-1">1. Per què «Empúries» en plural?</div>
+            <p class="text-slate-700 text-[13.5px]">
+              El grec <strong><em>Empòrion</em> (ἐμπόριον)</strong> significa «mercat» o «port d'intercanvi». Els romans el van adaptar en plural, <strong><em>Emporiae</em></strong>, perquè era una <em>dípolis</em> (ciutat doble) on convivien comunitats separades: grecs i ibers indígets primer, i després també els romans al turó. D'aquí deriva el nom de tota la comarca: l'<strong>Empordà</strong>.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-terracotta-100/50 border border-terracotta-500/20 p-4">
+            <div class="font-bold text-terracotta-600 mb-1">2. Diferència d'escala i urbanisme</div>
+            <p class="text-slate-700 text-[13.5px]">
+              La <strong>Neàpolis grega</strong> fa només <strong>4 hectàrees</strong>: carrers estrets, irregulars i cases compactes. La <strong>Ciutat Romana</strong> de dalt fa <strong>22,5 hectàrees</strong> (cinc vegades i mitja més gran), traçada amb regle i esquadra sobre un antic campament militar. <strong>Només se n'ha excavat un 25%</strong>; la resta segueix sota els camps.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-olive-100/60 border border-olive-600/20 p-4">
+            <div class="font-bold text-olive-600 mb-1">3. Un paisatge completament transformat</div>
+            <p class="text-slate-700 text-[13.5px]">
+              A l'antiguitat, <strong>Sant Martí d'Empúries era una illa</strong>. L'esplanada de sorra i pins que avui hi ha entre les ruïnes i el poble era un <strong>port natural protegit</strong> on fondejaven els vaixells. Al llarg de 2.000 anys, els sediments del riu Fluvià (que antigament desembocava aquí mateix) van reblir la badia.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4">
+            <div class="font-bold text-amber-900 mb-1">4. La porta geopolítica d'Hispània</div>
+            <p class="text-slate-700 text-[13.5px]">
+              No va ser només un port comercial: pel seu aliat grec d'Empòrion van desembarcar les legions de <strong>Gneu Corneli Escipió el 218 aC</strong> (Segona Guerra Púnica contra Anníbal). Aquest desembarcament va iniciar la conquesta i romanització de tota la Península Ibèrica.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAPA ESQUEMÀTIC INTERACTIU (SVG) -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sand-200 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h4 class="font-serif text-base sm:text-lg font-bold text-aegean-800">🗺️ Esquema espacial del recorregut (1 → 18)</h4>
+            <p class="text-xs text-slate-500">Toca qualsevol bloc del mapa per saltar-hi directament</p>
+          </div>
+        </div>
+
+        <div class="w-full overflow-hidden rounded-2xl border border-sand-200 bg-sky-50/50">
+          <svg viewBox="0 0 800 320" class="w-full h-auto block" role="img" aria-label="Mapa esquemàtic del recorregut d'Empúries">
+            <rect x="0" y="0" width="800" height="320" fill="#F4EFE4" />
+            <!-- Golf de Roses -->
+            <path d="M 540,0 Q 520,80 560,150 Q 610,230 570,320 L 800,320 L 800,0 Z" fill="#C7E4F6" />
+            <path d="M 555,0 Q 538,80 575,150 Q 622,230 585,320 L 800,320 L 800,0 Z" fill="#A9D5F2" opacity="0.55" />
+            <text x="685" y="165" font-size="14" font-weight="700" fill="#153A66" font-family="Playfair Display, serif" letter-spacing="1.2">MEDITERRÀNIA</text>
+            <text x="692" y="184" font-size="11" fill="#1D4E89" font-family="Inter, sans-serif">(Golf de Roses)</text>
+
+            <!-- Antiga badia reblerta -->
+            <path d="M 480,75 Q 530,105 555,140 Q 505,155 465,120 Z" fill="#E8DFC5" stroke="#C5B692" stroke-dasharray="4 3" />
+            <text x="484" y="114" font-size="9.5" fill="#6B5E45" font-style="italic" font-family="Inter, sans-serif">Antic port natural</text>
+            <text x="492" y="126" font-size="9" fill="#6B5E45" font-style="italic" font-family="Inter, sans-serif">(avui sorra)</text>
+
+            <!-- Brúixola -->
+            <g transform="translate(748, 42)">
+              <circle cx="0" cy="0" r="17" fill="white" fill-opacity="0.9" stroke="#153A66" stroke-width="1.2"/>
+              <path d="M 0,-11 L 4,2 L 0,-1 L -4,2 Z" fill="#C85A32"/>
+              <text x="0" y="13" text-anchor="middle" font-size="9" font-weight="700" fill="#153A66">N</text>
+            </g>
+
+            <!-- Ruta lineal -->
+            <path d="M 472,272 L 478,208 L 380,195 L 218,185 L 218,252 L 495,180 L 580,106 L 540,48"
+                  fill="none" stroke="#C85A32" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" />
+
+            <!-- ZONA 3: CIUTAT ROMANA -->
+            <a href="#bloc-romana" class="cursor-pointer">
+              <rect x="40" y="92" width="250" height="178" rx="18" fill="#FCECE6" stroke="#C85A32" stroke-width="2.5" />
+              <path d="M 92,112 V 252 M 152,112 V 252 M 212,112 V 252 M 60,152 H 270 M 60,202 H 270" stroke="#C85A32" stroke-opacity="0.2" stroke-width="1.5"/>
+              <text x="60" y="128" font-size="14" font-weight="700" fill="#A54320" font-family="Playfair Display, serif">3. CIUTAT ROMANA</text>
+              <text x="60" y="146" font-size="11" fill="#7C341A" font-family="Inter, sans-serif">22,5 ha · 25% excavat</text>
+              <text x="60" y="170" font-size="10.5" fill="#334155" font-family="Inter, sans-serif">• 13–14: Domus 1, 2B i Termes</text>
+              <text x="60" y="189" font-size="10.5" fill="#334155" font-family="Inter, sans-serif">• 15: Fòrum i Criptopòrtic</text>
+              <text x="60" y="208" font-size="10.5" fill="#334155" font-family="Inter, sans-serif">• 16: Muralla Sud i Amfiteatre</text>
+              <rect x="60" y="226" width="102" height="24" rx="12" fill="#C85A32"/>
+              <text x="111" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="white" font-family="Inter, sans-serif">Anar al bloc 3 →</text>
+            </a>
+
+            <!-- ZONA 2: MUSEU -->
+            <a href="#bloc-museu" class="cursor-pointer">
+              <rect x="314" y="148" width="116" height="92" rx="16" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5" />
+              <text x="372" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E" font-family="Playfair Display, serif">2. MUSEU</text>
+              <text x="372" y="192" text-anchor="middle" font-size="10" fill="#92400E" font-family="Inter, sans-serif">Antic convent</text>
+              <text x="372" y="209" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309" font-family="Inter, sans-serif">Parades 9–12</text>
+              <text x="372" y="226" text-anchor="middle" font-size="9.5" fill="#78350F" font-family="Inter, sans-serif">Asclepi · Ifigenia</text>
+            </a>
+
+            <!-- ZONA 1: NEÀPOLIS -->
+            <a href="#bloc-neapolis" class="cursor-pointer">
+              <rect x="448" y="152" width="130" height="128" rx="16" fill="#E0EDF8" stroke="#1D4E89" stroke-width="2.5" />
+              <text x="513" y="178" text-anchor="middle" font-size="13" font-weight="700" fill="#153A66" font-family="Playfair Display, serif">1. NEÀPOLIS</text>
+              <text x="513" y="194" text-anchor="middle" font-size="10" fill="#1D4E89" font-family="Inter, sans-serif">Ciutat Grega (4 ha)</text>
+              <text x="513" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0E2747" font-family="Inter, sans-serif">Parades 1–8</text>
+              <text x="513" y="230" text-anchor="middle" font-size="9.5" fill="#334155" font-family="Inter, sans-serif">Asclepeion · Àgora</text>
+              <text x="513" y="244" text-anchor="middle" font-size="9.5" fill="#334155" font-family="Inter, sans-serif">Stoa · Salaons</text>
+              <rect x="468" y="253" width="90" height="19" rx="9" fill="#1D4E89"/>
+              <text x="513" y="266" text-anchor="middle" font-size="9.5" font-weight="700" fill="white" font-family="Inter, sans-serif">INICI (Taquilla)</text>
+            </a>
+
+            <!-- ZONA 4A: MOLL -->
+            <a href="#stop-17" class="cursor-pointer">
+              <rect x="540" y="90" width="106" height="42" rx="10" fill="#EBF2E8" stroke="#49663E" stroke-width="2" />
+              <text x="593" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2E4227" font-family="Inter, sans-serif">17. Moll Grec</text>
+              <text x="593" y="122" text-anchor="middle" font-size="9.5" fill="#49663E" font-family="Inter, sans-serif">Espigó 82 m</text>
+            </a>
+
+            <!-- ZONA 4B: SANT MARTÍ -->
+            <a href="#stop-18" class="cursor-pointer">
+              <rect x="432" y="16" width="202" height="54" rx="14" fill="#EBF2E8" stroke="#49663E" stroke-width="2.5" />
+              <text x="533" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#2E4227" font-family="Playfair Display, serif">18. SANT MARTÍ (PALAIÀPOLIS)</text>
+              <text x="533" y="55" text-anchor="middle" font-size="10" fill="#49663E" font-family="Inter, sans-serif">Antic illot grec (s. VI aC) · 12 fases</text>
+            </a>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LÍNIA DEL TEMPS INTERACTIVA ==================== -->
+    <section id="timeline" class="scroll-mt-28 bg-white rounded-3xl p-5 sm:p-6 border border-sand-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-aegean-600">Eix cronològic</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-aegean-800">⏳ 2.600 anys en 10 fites clau</h3>
+        </div>
+        <div class="flex flex-wrap gap-1.5 no-print">
+          <button onclick="filterTimeline('all')" data-tl-filter="all" class="tl-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-aegean-700 text-white transition">Totes</button>
+          <button onclick="filterTimeline('grec')" data-tl-filter="grec" class="tl-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sand-100 text-slate-700 hover:bg-sand-200 transition">Ibers i Grecs</button>
+          <button onclick="filterTimeline('roma')" data-tl-filter="roma" class="tl-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sand-100 text-slate-700 hover:bg-sand-200 transition">Roma</button>
+          <button onclick="filterTimeline('post')" data-tl-filter="post" class="tl-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sand-100 text-slate-700 hover:bg-sand-200 transition">Medieval i Excavacions</button>
+        </div>
+      </div>
+
+      <div id="timeline-container" class="relative border-l-2 border-sand-300 ml-2.5 pl-5 sm:pl-6 space-y-5"></div>
+    </section>
+
+    <!-- ==================== RECORREGUT LINEAL (18 PARADES) ==================== -->
+    <div id="stops-root" class="space-y-10"></div>
+
+    <!-- PEU DE PÀGINA I FONTS -->
+    <footer class="text-center text-xs text-slate-500 pt-2 pb-10 space-y-2.5 border-t border-sand-200">
+      <p class="font-bold text-slate-700 pt-4">Fonts arqueològiques i bibliogràfiques de referència</p>
+      <p class="max-w-xl mx-auto leading-relaxed">
+        Museu d'Arqueologia de Catalunya (MAC-Empúries), recerques de X. Aquilué, P. Castanyer, M. Santos, J. Tremoleda, J. Ruiz de Arbulo i D. Vivó; fonts clàssiques (Titus Livi, <em>Ab Urbe Condita</em> XXXIV; Estrabó, <em>Geografia</em> III.4.8) i arxiu fotogràfic de Wikimedia Commons (CC BY-SA).
+      </p>
+      <div class="pt-2 flex flex-wrap justify-center gap-2.5 no-print">
+        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white border border-sand-200 text-slate-700 font-semibold hover:bg-sand-100 transition">🖨️ Imprimir / PDF</button>
+        <button id="reset-progress-btn" onclick="requestResetProgress()" class="px-4 py-2.5 rounded-xl bg-white border border-sand-200 text-terracotta-600 font-semibold hover:bg-terracotta-100 transition">↺ Reiniciar progrés</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== BARRA FLOTANT INFERIOR PER A MÒBIL (ZONA DEL POLZE) ==================== -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 bg-aegean-800/95 backdrop-blur-md text-white p-1.5 rounded-2xl shadow-2xl border border-white/10 no-print">
+    <button onclick="toggleIndexModal(true)" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs sm:text-sm font-semibold transition">
+      <span>📑</span>
+      <span>Índex (1–18)</span>
+    </button>
+    <div class="w-px h-5 bg-white/20"></div>
+    <button onclick="toggleGlossary(true)" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl hover:bg-white/15 active:scale-95 text-xs sm:text-sm font-semibold transition">
+      <span>🔤</span>
+      <span>Glossari</span>
+    </button>
+  </div>
+
+  <!-- ==================== MODAL ÍNDEX RÀPID (BOTTOM SHEET MÒBIL) ==================== -->
+  <div id="index-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4 no-print" onclick="if(event.target===this) toggleIndexModal(false)">
+    <div class="bg-white w-full sm:max-w-lg max-h-[82vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-sand-200 flex items-center justify-between bg-sand-50">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-aegean-800">📑 Saltar a una parada</h3>
+          <p class="text-xs text-slate-500">Recorregut lineal complet (1–18)</p>
+        </div>
+        <button onclick="toggleIndexModal(false)" class="w-9 h-9 rounded-full bg-sand-200/80 hover:bg-sand-300 flex items-center justify-center text-slate-700 font-bold">✕</button>
+      </div>
+      <div id="index-list" class="p-4 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL GLOSSARI (BOTTOM SHEET MÒBIL) ==================== -->
+  <div id="glossary-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4 no-print" onclick="if(event.target===this) toggleGlossary(false)">
+    <div class="bg-white w-full sm:max-w-lg max-h-[82vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-sand-200 flex items-center justify-between bg-sand-50">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-aegean-800">🔤 Glossari d'arquitectura i història</h3>
+          <p class="text-xs text-slate-500">Termes clau d'Empúries</p>
+        </div>
+        <button onclick="toggleGlossary(false)" class="w-9 h-9 rounded-full bg-sand-200/80 hover:bg-sand-300 flex items-center justify-center text-slate-700 font-bold">✕</button>
+      </div>
+      <div id="glossary-list" class="p-4 overflow-y-auto space-y-2.5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX PER AMPLIAR FOTOS EN MÒBIL ==================== -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-black/92 backdrop-blur-sm p-4 no-print" onclick="closeLightbox()">
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg font-bold">✕</button>
+    <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[78vh] rounded-2xl object-contain shadow-2xl" onclick="event.stopPropagation()" />
+    <div id="lightbox-caption" class="mt-3 text-center text-xs sm:text-sm text-sand-100 max-w-xl leading-relaxed"></div>
+  </div>
+
+  <!-- ==================== TOAST DE NOTIFICACIÓ ==================== -->
+  <div id="toast" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 no-print whitespace-nowrap"></div>
+
+  <!-- ==================== BASE DE DADES HISTÒRICA I LÒGICA ==================== -->
+  <script>
+    // Helper per construir URLs oficials de Wikimedia Commons amb redimensionat ràpid per a mòbil
+    function wikiImg(filename, width = 900) {
+      return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=${width}`;
+    }
+
+    // Fallback segur si no hi ha cobertura mòbil al jaciment
+    function handleImgError(imgEl, label) {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = '1';
+      imgEl.src = `https://placehold.co/900x540/E5DCC8/153A66?text=${encodeURIComponent(label)}`;
+    }
+
+    // =========================================================================
+    // 1. LÍNIA DEL TEMPS (10 FITES RIGOROSES)
+    // =========================================================================
+    const TIMELINE_DATA = [
+      {
+        era: 'grec',
+        date: 's. IX – VII aC',
+        title: 'Poblament del Bronze Final i els primers Indígets',
+        desc: 'El promontori de Sant Martí (aleshores una illa) i els turons propers ja estan habitats per comunitats locals que acabaran conformant la tribu ibèrica dels indígets. Abans dels grecs, ja hi arriben mercaderies fenícies i etrusques.'
+      },
+      {
+        era: 'grec',
+        date: '~580 aC',
+        title: 'Fundació de la Palaiàpolis (Sant Martí d’Empúries)',
+        desc: 'Navegants grecs de Focea (Àsia Menor), establerts a la colònia de Massàlia (Marsella), funden una petita factoria comercial a l’illot de Sant Martí. Intercanvien vi, oli i ceràmica àtica de luxe per cereals, lli, espart i metalls ibers.'
+      },
+      {
+        era: 'grec',
+        date: '~550 aC',
+        title: 'Salt a terra ferma: neix la Neàpolis',
+        desc: 'L’èxit del comerç fa quedar petita l’illa. Els grecs ocupen la riba sud del port natural i funden la «Ciutat Nova» (Neàpolis), que acaba encunyant dracmes de plata pròpies i eclipsant la colònia germana de Rhode (Roses), situada a l’altra punta del golf.'
+      },
+      {
+        era: 'roma',
+        date: 'Tardor del 218 aC',
+        title: 'Desembarcament d’Escipió (Segona Guerra Púnica)',
+        desc: 'Mentre Anníbal creua els Alps cap a Itàlia, Roma envia Gneu Corneli Escipió amb 60 naus i dues legions a desembarcar a Empòrion —ciutat aliada— per tallar la rereguarda cartaginesa. És l’inici real de la presència romana a Hispània.'
+      },
+      {
+        era: 'roma',
+        date: '195 aC',
+        title: 'Campanya de Marc Porci Cató i el campament militar',
+        desc: 'Davant la gran revolta dels pobles ibers contra Roma, el cònsol Cató el Vell desembarca a Empòrion, derrota els rebels en una batalla campal i consolida una guarnició estable (praesidium) al turó occidental, mirant la ciutat grega.'
+      },
+      {
+        era: 'roma',
+        date: '~100 aC',
+        title: 'Fundació de la Ciutat Romana (22,5 ha)',
+        desc: 'Sobre l’antic praesidium militar s’edifica una gran ciutat romana planificada de nova planta, envoltada de muralla i traçada en quadrícula ortogonal. Durant un segle, conviuen jurídicament separades la ciutat romana de dalt i la Neàpolis grega de baix.'
+      },
+      {
+        era: 'roma',
+        date: '~45 aC',
+        title: 'Arribada dels veterans de Juli Cèsar',
+        desc: 'Després de derrotar els pompeians a Munda (Guerra Civil Romana), Juli Cèsar assenta veterans de les seves legions a Emporiae. La ciutat rep una forta injecció demogràfica i econòmica.'
+      },
+      {
+        era: 'roma',
+        date: 'Finals s. I aC',
+        title: 'August crea el Municipium Emporiae',
+        desc: 'L’emperador August unifica legalment romans, grecs i indígets sota una mateixa ciutadania municipal. Les muralles divisòries perden funció militar i comença l’època de màxim esplendor arquitectònic (fòrum monumental i grans domus).'
+      },
+      {
+        era: 'post',
+        date: 's. III – XI dC',
+        title: 'Abandó clàssic i Comtat medieval d’Empúries',
+        desc: 'A finals del s. III dC, la crisi imperial i el pes de ciutats millor connectades per la Via Augusta (Gerunda, Barcino, Tarraco) buiden la Neàpolis i la Ciutat Romana. La població es repliega a Sant Martí, que esdevé seu episcopal visigòtica i capital del Comtat d’Empúries fins al 1078 (quan passa a Castelló d’Empúries).'
+      },
+      {
+        era: 'post',
+        date: '1908 – 1909',
+        title: 'Inici de les excavacions científiques modernes',
+        desc: 'Josep Puig i Cadafalch impulsa la compra dels terrenys per a la Junta de Museus i encarrega la direcció de camp a Emili Gandia. La troballa de l’estàtua d’Asclepi (25 d’octubre i 6 de novembre de 1909) consolida Empúries com a icona de l’arqueologia europea.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. ELS 4 BLOCS I LES 18 PARADES LINEALS (AMB FOTOS VERIFICADES I PROFUNDITAT)
+    // =========================================================================
+    const ROUTE_SECTIONS = [
+      {
+        id: 'bloc-neapolis',
+        badge: 'BLOC 1 · ~50 MINUTS',
+        title: '🏛️ La Neàpolis Grega (Empòrion)',
+        subtitle: '4 hectàrees arran de mar. Urbanisme orgànic, santuaris d’accés, vida comercial i el pas del món hel·lenístic al cristianisme primitiu.',
+        accent: 'aegean',
+        stops: [
+          {
+            num: 1,
+            title: 'La Muralla Sud i la Porta d’Accés',
+            period: 'Segona meitat del s. II aC',
+            image: wikiImg('07_Empúries,_ciutat_grega,_construccions_vora_la_muralla_de_mar.jpg'),
+            imageCaption: 'Paraments i estructures defensives de la Neàpolis grega vora el sector litoral.',
+            essence: 'El límit meridional de la ciutat grega: una muralla feta amb grans blocs calcaris poligonals (aparell ciclopi) que tancava la polis cap a terra ferma i regulava el trànsit comercial.',
+            quickBullets: [
+              'Està construïda sobre una muralla anterior (s. IV aC) que els emporitans van desmuntar al s. II aC per eixamplar la ciutat cap al sud i encabir-hi els nous santuaris monumentals.',
+              'La porta d’entrada era estreta i defensada per torres quadrangulars, dissenyada per controlar mercaderies, cobrar duanes (portorium) i garantir la seguretat.',
+              'Al peu d’aquesta façana meridional, els historiadors clàssics situen el límit de separació amb el nucli iber d’Indika.'
+            ],
+            curiosityTitle: 'Una frontera amb guàrdies nocturnes (segons Titus Livi)',
+            curiosityText: 'L’historiador romà Titus Livi (llibre XXXIV) explica amb tot detall la convivència tensa de la «dípolis»: grecs i ibers comerciaven cada dia, però la muralla que els separava només tenia una única porta vigilada per magistrats. De nit es tancava amb pany i clau, un terç dels ciutadans grecs feia guàrdia a les torres i cap iber no podia quedar-se a dormir dins la Neàpolis.',
+            deepContext: 'El debat sobre on era exactament la ciutat ibèrica d’Indika ha ocupat dècades d’arqueologia. Avui les excavacions apunten que l’hàbitat indíget s’estenia precisament fora d’aquesta muralla sud i pujant pel vessant del turó (sota el que després seria la Ciutat Romana). L’ampliació del s. II aC coincideix amb el boom econòmic provocat per l’aliança amb Roma després de la Segona Guerra Púnica: amb Roma vigilant el territori, Empòrion es va poder permetre abocar recursos en arquitectura monumental.',
+            howToSpot: 'És la primera gran línia de blocs de pedra enormes i irregulars que travesseu en entrar a la Neàpolis pel sud, just abans d’arribar a la terrassa dels santuaris.',
+            photoQuery: 'MAC Empuries muralla sud Neapolis blocs ciclopis'
+          },
+          {
+            num: 2,
+            title: 'L’Asclepeion (Santuari d’Asclepi)',
+            period: 'Segles IV – II aC (reforma hel·lenística)',
+            image: wikiImg("03_Empúries,_ciutat_grega,_santuari_d'Asclepi,_rèplica_de_l'estàtua_del_déu_de_la_medicina.jpg"),
+            imageCaption: 'Terrassa de l’Asclepeion amb la rèplica de l’estàtua mirant el Golf de Roses.',
+            essence: 'Recinte sagrat terapèutic dedicat tradicionalment a Asclepi (déu grec de la medicina), situat estratègicament a l’entrada de la ciutat perquè malalts i mariners es purifiquessin abans d’accedir al nucli urbà.',
+            quickBullets: [
+              'Consta de tres petits temples (amb altars al davant), una gran cisterna d’aigua purificadora i les restes d’un pòrtic (abaton) on els pacients practicaven la «incubatio».',
+              'La «incubatio» consistia a dormir dins el santuari després d’un bany ritual i dejuni perquè el déu s’aparegués en somnis i indiqués el tractament als sacerdots-metges.',
+              'L’estàtua que es veu a l’aire lliure és una còpia moderna; l’original hel·lenística de 2,15 m s’exposa al Museu (Parada 9).'
+            ],
+            curiosityTitle: 'El gran debat arqueològic: era realment Asclepi… o Serapis?',
+            curiosityText: 'Tot i que popularment l’estàtua es coneix com l’Asclepi d’Empúries des de 1909, estudis recents d’arqueòlegs com J. Ruiz de Arbulo i D. Vivó han obert una hipòtesi potent: per la iconografia del rostre, els cabells, les restes del santuari veí i el culte a Empòrion, podria tractar-se d’un Zeus-Serapis o un Agathodaimon (bon esperit protector). La troballa d’una serp de marbre al mateix conjunt, però, manté el debat ben viu!',
+            deepContext: 'Els asclepeions (amb Epidaure i Cos com a grans referents a Grècia) funcionaven com els autèntics hospitals del món antic: combinaven higiene, hidroteràpia, dietes, herbes medicinals i efecte placebo ritual. Els pacients guarits deixaven exvots de terracota amb la forma exacta de l’òrgan curat (mans, peus, pits, ulls). La situació d’aquest santuari arran de la muralla sud obeïa a una norma sanitària i religiosa grega: mantenir la malaltia i les impureses fora del nucli d’habitatges.',
+            howToSpot: 'Tot just creuar la muralla sud, pujant a mà esquerra: és la terrassa més fotogènica de la Neàpolis, presidida per l’estàtua blanca d’un déu barbut mirant cap al mar.',
+            photoQuery: 'Empuries Asclepeion estatua Asclepi Neapolis'
+          },
+          {
+            num: 3,
+            title: 'El Serapeion (Santuari d’Isis i Serapis)',
+            period: 'Segle I aC',
+            image: wikiImg('Empuries_Serapieion.jpg'),
+            imageCaption: 'Pati porticat i podi del temple dedicat a les divinitats alexandrines Isis i Serapis.',
+            essence: 'Un santuari d’inspiració egípcia-hel·lenística construït al cor d’Empòrion: pati rectangular envoltat de pòrtics amb columnes i un temple sobre podi al fons, dedicat a Serapis i Isis.',
+            quickBullets: [
+              'És un dels testimonis més occidentals i primerencs de la difusió dels cultes orientals (alexandrins) a la Península Ibèrica.',
+              'Va ser finançat de la seva butxaca per un ric comerciant d’Alexandria anomenat Numas, fill de Numeni, que va fer gravar una làpida bilingüe (exposada al Museu, Parada 12).',
+              'L’arquitectura barreja el podi elevat de tradició itàlica/romana amb el pati porticat (temenos) propi dels santuaris hel·lenístics orientals.'
+            ],
+            curiosityTitle: 'Un déu «inventat per decret polític» que va triomfar al Mediterrani',
+            curiosityText: 'Serapis no existia a l’Egipte dels faraons antics: va ser creat artificialment cap al 300 aC pel rei grec Ptolemeu I (general d’Alexandre el Gran) per unir culturalment els seus súbdits egipcis i grecs fusionant Osiris-Apis amb Zeus, Hades i Asclepi. Com que garantia protecció als mariners i vida després de la mort, es va convertir en una autèntica moda internacional als ports cosmopolites com Delos, Pompeia i Empòrion.',
+            deepContext: 'La presència d’aquest santuari i de la làpida de Numas (escrita tant en grec com en llatí) demostra fins a quin punt Empòrion estava connectada amb les grans rutes comercials del Mediterrani oriental. Al segle I aC, quan Alexandria era la capital científica i econòmica del món hel·lenístic, els seus mercaders freqüentaven Empúries cercant plata hispana, salaons, vi i cereals, i exportaven papirs, vidre, perfums i cultes religiosos.',
+            howToSpot: 'Immediatament a l’est (un nivell més avall, cap al mar) de l’Asclepeion: un gran pati quadrat/rectangular amb restes de columnes perimetrals i les escales frontals d’un temple.',
+            photoQuery: 'Empuries Serapeion santuari Isis Serapis Neapolis'
+          },
+          {
+            num: 4,
+            title: 'Els Carrers i Cases Gregues (Casa del Peristil)',
+            period: 'Segles III – I aC',
+            image: wikiImg('11_Empúries,_ciutat_grega,_casa_del_Peristil.jpg'),
+            imageCaption: 'Restes de la Casa del Peristil al barri residencial de la Neàpolis.',
+            essence: 'El teixit urbà domèstic de la polis: carrers estrets de traçat irregular i cases compactes organitzades cap a un pati interior, amb alguna residència de luxe d’època hel·lenística tardana.',
+            quickBullets: [
+              'La majoria d’habitatges grecs eren modestos (50–100 m²), de murs de pedra amb sòcol baix i alçat de tova, i completament tancats al carrer per privacitat i seguretat.',
+              'Les cases benestants incorporaven un peristil (pati interior amb columnes), cisterna pròpia i un andron (sala de banquets reservada als homes).',
+              'En dues cases d’aquest barri van aparèixer paviments d’opus signinum amb inscripcions gregues de benvinguda: «ΧΑΙΡΕ ΑΓΑΘΟΣ ΔΑΙΜΩΝ» (Salut, Bon Esperit) i «ΗΔΥΚΟΙΤΟΣ» (Dolç repòs).'
+            ],
+            curiosityTitle: 'L’arquitectura del banquet grec (Symposion)',
+            curiosityText: 'La inscripció «Hedykoitos» (Dolç repòs) no decorava un dormitori, sinó el menjador (andron). Els grecs menjaven i bevien vi barrejat amb aigua estirats en llits/divans (klinai) recolzats contra les parets. Si us fixeu en els terres d’aquestes sales, el mosaic central queda envoltat per una franja llisa més gruixuda: era l’espai exacte on anaven col·locats els divans i permetia escombrar fàcilment les restes de menjar i el vi vessat!',
+            deepContext: 'El contrast amb les domus romanes de dalt del turó (Parades 13–14) és el millor resum visual de dues mentalitats. La casa grega (oikos) privilegiava la discreció exterior —mostrar luxe al carrer estava mal vist en una polis igualitària— i reservava l’ostentació per a l’andron interior. Tanmateix, a partir del s. II–I aC, sota influència romana, algunes famílies emporitanes com la de la Casa del Peristil o la Casa de l’Atri van fusionar diverses parcel·les per construir residències molt més grans.',
+            howToSpot: 'Tot el laberint d’habitacions i carrerons estrets que recorreu caminant cap al nord des del Serapeion cap a l’Àgora. La Casa del Peristil destaca al sector est pel seu pati quadrat amb bases de columnes.',
+            photoQuery: 'Empuries Neapolis casa peristil mosaic grec Agathos Daimon'
+          },
+          {
+            num: 5,
+            title: 'La Gran Cisterna Pública i el Sistema Hidràulic',
+            period: 'Segles II – I aC',
+            image: wikiImg("22_Empúries,_ciutat_grega,_cisterna_de_l'estoa.jpg"),
+            imageCaption: 'Cisterna impermeabilitzada amb opus signinum i pilars interiors a la Neàpolis.',
+            essence: 'El cor del subministrament d’aigua d’una ciutat que mai no va tenir aqüeducte: un dipòsit públic monumental cobert amb volta per emmagatzemar aigua de pluja filtrada.',
+            quickBullets: [
+              'A diferència de Tàrraco o Bàrcino, Empúries no va construir mai un aqüeducte; la seva supervivència depenia de pous freàtics i d’una xarxa densíssima de cisternes.',
+              'Les parets estan revestides d’opus signinum: un morter hidràulic rosat fet de calç, sorra i ceràmica picada que segellava completament les filtracions.',
+              'L’aigua recollida de les grans teulades de l’Àgora i l’Estoa es canalitzava fins aquí per proveir la població i els vaixells del port.'
+            ],
+            curiosityTitle: 'Enginyeria hidràulica de precisió: decantadors i cantonades arrodonides',
+            curiosityText: 'L’aigua de la pluja no queia mai a sac dins la cisterna: passava abans per pous de decantació (petits dipòsits previs on la sorra, les fulles i les impureses queien al fons per gravetat). A més, totes les arestes interiors de la cisterna estan rematades amb un cordó en quart de cercle (mitja canya) que evita esquerdes per pressió hidrostàtica i facilita la neteja periòdica.',
+            deepContext: 'En una ciutat costanera envoltada d’aigua salada i zones pantanoses, controlar l’aigua dolça era qüestió de vida o mort, especialment en cas de setge o sequera estival. Al llarg de la Neàpolis s’han documentat desenes de cisternes domèstiques —sovint excavades sota el pati central de cada casa— i grans dipòsits públics com aquest o el de quatre compartiments prop dels santuaris (on precisament es va trobar amagada l’estàtua d’Asclepi el 1909!).',
+            howToSpot: 'Just al costat sud/est de l’Àgora i l’Estoa: estructura enfonsada rectangular, de parets molt llises amb to rosat/terracota i pilars interiors per sostenir la coberta.',
+            photoQuery: 'Empuries cisterna publica Neapolis opus signinum'
+          },
+          {
+            num: 6,
+            title: 'L’Àgora i l’Estoa (Stoa)',
+            period: 'Segona meitat del s. II aC',
+            image: wikiImg("20_Empúries,_ciutat_grega,_estoa_de_l'àgora,_amb_el_Museu_al_fons.jpg"),
+            imageCaption: 'L’Àgora i les restes monumentals de l’Estoa amb l’edifici del Museu al fons.',
+            essence: 'El centre neuràlgic polític, comercial i social d’Empòrion: una gran plaça oberta presidida al nord per una Estoa (pòrtic cobert) de 52 metres de llargada amb dues naus i 9 botigues posteriors.',
+            quickBullets: [
+              'L’Àgora era l’espai on es reunia l’assemblea de ciutadans, es feia mercat i es publicaven les lleis i decrets de la ciutat.',
+              'L’Estoa (52 × 14 m) tenia dues plantes, una columnata exterior dòrica i una d’interior jònica, i oferia recer contra el sol d’estiu i la tramuntana d’hivern.',
+              'Sota la façana nord de l’Estoa hi havia potents murs de contenció que salvaven el desnivell natural cap al port antic.'
+            ],
+            curiosityTitle: 'L’origen arquitectònic de la filosofia «estoica»',
+            curiosityText: 'A Atenes, el filòsof Zenó de Cítion (s. IV–III aC) ensenyava gratuïtament sota un pòrtic pintat idèntic a aquest: la Stoa Poikile. Per això els seus seguidors —entre ells Sèneca, Epictet i l’emperador Marc Aureli— van ser anomenats «els de la stoa»: els estoics! La paraula «estoicisme» prové literalment d’aquest tipus d’edifici.',
+            deepContext: 'Aquest conjunt monumental es va construir cap al 150–125 aC, demolint antigues illes de cases per crear una plaça hel·lenística a la moda de Pèrgam, Delos o Milet. És la prova física que l’aliança amb Roma no va ofegar Empòrion, sinó que inicialment la va enriquir enormement: la ciutat exercia de port logístic i financer clau per a la presència romana al nord-est peninsular.',
+            howToSpot: 'La gran esplanada oberta del centre-nord de la Neàpolis. Al fons nord veureu la llarga planta rectangular de l’Estoa, amb els tambors de columnes parcialment restituïts i les 9 cel·les de les botigues al darrere.',
+            photoQuery: 'Empuries Agora i Stoa Neapolis columnes'
+          },
+          {
+            num: 7,
+            title: 'La Factoria de Salaons i Gàrum',
+            period: 'Segles I aC – I dC',
+            image: wikiImg('09_Empúries,_ciutat_grega,_construccions_i_cisterna_vora_la_muralla_de_mar.jpg'),
+            imageCaption: 'Estructures industrials i dipòsits revestits vora el sector marítim de la Neàpolis.',
+            essence: 'Instal·lació industrial destinada a la conservació de peix en sal i a la producció de gàrum, ubicada a l’extrem nord-est tocant al port antic. L’antecessor directe de la indústria de l’anxova de l’Escala.',
+            quickBullets: [
+              'Conjunt de piques rectangulars (cetariae) excavades a terra i impermeabilitzades amb opus signinum, disposades en bateria.',
+              'L’emplaçament arran del port no era casual: facilitava la descàrrega immediata del peix blau (anxoves, verats, tonyines) i mantenia la forta olor de fermentació lluny del centre urbà.',
+              'Les conserves s’envasaven en àmfores locals i s’exportaven per tota la Mediterrània occidental.'
+            ],
+            curiosityTitle: 'El gàrum: l’«or líquid» fermentat de la gastronomia clàssica',
+            curiosityText: 'El gàrum era el condiment rei del món grecoromà —l’equivalent cultural de la salsa de soja o la salsa de peix asiàtica (nuoc mam)— i s’afegia fins i tot a plats dolços! Es preparava deixant macerar al sol durant setmanes vísceres i sang de peix blau amb sal marina i herbes aromàtiques fins que els enzims ho liquaven en una salsa rica en umami. El gàrum de primera premsada (garum sociorum) es venia a preus astronòmics com un perfum de luxe.',
+            deepContext: 'El litoral català i andalús (com Baelo Claudia a Cadis) eren potències mundials en salaons gràcies a les rutes migratòries del peix blau i a l’abundància de salines. A Empúries, aquesta activitat econòmica demostra una continuïtat cultural de més de 2.000 anys: la tècnica bàsica de capes alternades d’anxova i sal que encara avui dona fama a l’Escala és hereva directa d’aquestes piques romanes i hel·lenístiques.',
+            howToSpot: 'Al sector nord-est de la Neàpolis, molt a prop del mar i de l’antic port: busqueu una bateria de cubetes petites, quadrades i fondes agrupades de costat, amb l’interior revestit de morter rosat.',
+            photoQuery: 'Empuries factoria salaons garum Neapolis'
+          },
+          {
+            num: 8,
+            title: 'La Basílica Paleocristiana i la Necròpolis',
+            period: 'Segles IV – VII dC',
+            image: wikiImg('19_Empúries,_ciutat_grega,_necròpolis_de_la_basílica_paleocristiana.jpg'),
+            imageCaption: 'Restes de la basílica paleocristiana i les tombes de la necròpolis tardoromana.',
+            essence: 'L’últim capítol vital de la Neàpolis: quan la ciutat grecoromana es buida a finals del segle III dC, les seves ruïnes es reconverteixen en cementiri cristià al voltant d’una petita basílica funerària.',
+            quickBullets: [
+              'L’edifici va néixer com una capella funerària (cella memoriae) sobre una tomba venerada i es va ampliar fins a esdevenir una basílica d’una sola nau amb absis semicircular orientat a l’est.',
+              'Es va aixecar literalment damunt de les antigues cases gregues i del sector nord de l’Àgora, reaprofitant-ne els carreus com a pedrera.',
+              'Al seu entorn s’hi han excavat centenars d’enterraments: tombes de lloses, de tègules (teules romanes), sarcòfags i àmfores funeràries.'
+            ],
+            curiosityTitle: 'Àmfores reciclades com a bressols funeraris',
+            curiosityText: 'Un dels detalls més colpidors d’aquesta necròpolis són els enterraments infantils: davant l’altíssima mortalitat neonatal i el cost elevat dels taüts de pedra, les famílies humils tallaven grans àmfores de transport comercial (d’oli o vi), hi col·locaven el nadó a dins i tornaven a encaixar les dues meitats com un petit sarcòfag protector.',
+            deepContext: 'Aquest conjunt il·lustra amb nitidesa el col·lapse del món urbà clàssic i el naixement de l’antiguitat tardana. Mentre la Neàpolis passava a ser la «ciutat dels morts», els vius s’havien traslladat definitivament al turó defensable de Sant Martí d’Empúries (Parada 18), on entre els segles VI i VII dC ja trobem documentats bisbes d’Empúries participant als concilis de Toledo.',
+            howToSpot: 'A l’extrem nord de la Neàpolis, mirant cap a l’antiga badia del port: distingireu fàcilment la planta d’una església petita acabada en semicercle (absis) envoltada de caixes rectangulars de pedra i maó (les tombes).',
+            photoQuery: 'Empuries basilica paleocristiana Neapolis'
+          }
+        ]
+      },
+      {
+        id: 'bloc-museu',
+        badge: 'BLOC 2 · ~35 MINUTS',
+        title: '🏺 El Museu Monogràfic (MAC Empúries)',
+        subtitle: 'Instal·lat a l’antic convent servita de Santa Maria de Gràcia (s. XVII), just entre la ciutat grega i la romana. Conserva les peces originals més delicades.',
+        accent: 'amber',
+        stops: [
+          {
+            num: 9,
+            title: 'L’Estàtua Original d’Asclepi',
+            period: 'Darrer quart del s. II aC · 2,15 metres',
+            image: wikiImg('Asklepios_ampurias.jpg'),
+            imageCaption: 'Estàtua original de marbre d’Asclepi al Museu Monogràfic d’Empúries.',
+            essence: 'L’escultura grega original més important trobada a la Península Ibèrica: una obra hel·lenística de 2,15 m esculpida en un taller del Mediterrani oriental i transportada per mar fins a Empòrion.',
+            quickBullets: [
+              'Està tallada en dos blocs de marbre diferents units a la cintura: marbre de Paros (més translúcid i càlid) per a la pell del tors i el cap, i marbre pentèlic per a la túnica i les cames.',
+              'Es va descobrir feta miques dins una gran cisterna de quatre compartiments: el 25 d’octubre de 1909 va aparèixer el tors i el cap, i el 6 de novembre la part inferior (més de 80 fragments en total).',
+              'Després de dècades exposada a Barcelona (MAC Montjuïc), va retornar definitivament a Empúries el 2008 amb una nova restauració que va reincorporar fragments dels braços i la serp.'
+            ],
+            curiosityTitle: 'Un truc escultòric de luxe i el cop mediàtic que va salvar les excavacions',
+            curiosityText: 'L’ús de dos marbres diferents no era per estalviar, sinó per realisme òptic: el marbre de Paros deixa penetrar la llum uns mil·límetres i dona una textura semblant a la pell humana! A més, aquesta troballa del 1909 va ser decisiva: fins aleshores la premsa criticava Puig i Cadafalch per gastar diners públics excavant «pedrots»; l’aparició de l’Asclepi va generar una eufòria cultural que va assegurar el finançament del jaciment durant dècades.',
+            deepContext: 'Recordeu el debat de la Parada 2: el bastó amb la serp enroscada (la muda de pell simbolitzava la regeneració i la salut) és l’origen directe de l’emblema mundial de la medicina i les farmàcies. El fet que l’estàtua aparegués llançada i fragmentada dins una cisterna probablement reflecteix o bé un amagatall per protegir-la, o bé la destrucció deliberada d’ídols pagans amb la cristianització del segle IV dC.',
+            howToSpot: 'Peça estrella del recorregut museogràfic, presentada de manera aïllada amb il·luminació escenogràfica. Observeu de prop la línia d’unió a la cintura i la diferència de brillantor entre el tors i els plecs de la túnica.',
+            photoQuery: 'MAC Empuries estatua original Asclepi museu'
+          },
+          {
+            num: 10,
+            title: 'El Mosaic del Sacrifici d’Ifigenia',
+            period: 'Segle I aC · Opus vermiculatum',
+            image: wikiImg("Sacrifici_d'Ifigènia_(Empúries).jpg"),
+            imageCaption: 'Emblema policrom del Sacrifici d’Ifigenia, realitzat amb tessel·les mil·limètriques.',
+            essence: 'Una obra mestra de la musivària hel·lenística: un «emblema» portàtil de 60 × 56 cm fet amb tessel·les diminutes de marbre i pasta de vidre que imita una pintura famosa de l’antiguitat.',
+            quickBullets: [
+              'Tècnica d’opus vermiculatum: tessel·les d’1 a 2 mm col·locades en línies ondulades (com «cucs») per crear ombres, volums i expressions facials quasi pictòriques.',
+              'Era prefabricat en un taller de luxe d’Orient sobre una safata de pedra, viatjava protegit en vaixell i s’incrustava al centre del paviment del menjador (triclinium) d’una casa romana.',
+              'Narra el mite d’Eurípides: la flota grega no pot salpar cap a Troia sense vent, i el rei Agamèmnon accepta sacrificar la seva filla Ifigenia a l’altar d’Àrtemis.'
+            ],
+            curiosityTitle: 'El gir final del mite (amagat a dalt a l’esquerra) i una casa encara sota terra',
+            curiosityText: 'Mireu bé la cantonada superior esquerra del quadre: hi apareix la deessa Àrtemis portant un cérvol; en l’últim instant, substituirà Ifigenia per l’animal i salvarà la noia! I un detall sorprenent: aquest mosaic es va trobar per atzar el 1849 (molt abans de les excavacions oficials de 1908) en una domus de la Ciutat Romana que encara avui segueix enterrada sense excavar!',
+            deepContext: 'El mosaic copia probablement una cèlebre pintura perduda de Timantes (s. IV aC), famosa a l’antiguitat perquè pintava Agamèmnon tapant-se el rostre amb el mantell (a l’esquerra, recolzat a la columna) en reconèixer que cap pinzell no podia expressar el dolor d’un pare. Exhibir un emblema mitològic grec al menjador era el màxim símbol d’estatus i refinament cultural (paideia) d’una família romana d’Emporiae.',
+            howToSpot: 'A les sales dedicades a la Ciutat Romana dins el museu, muntat en vertical com un quadre dins una vitrina protegida. Busqueu Ifigenia vestida de blanc al centre, Ulisses a la dreta i Agamèmnon cobert amb el mantell a l’esquerra.',
+            photoQuery: 'MAC Empuries mosaic Sacrifici Ifigenia'
+          },
+          {
+            num: 11,
+            title: 'La Carta Comercial de Plom i les Dracmes d’Empòrion',
+            period: 'Carta: ~530–500 aC · Monedes: s. V–II aC',
+            image: wikiImg('Inscripció_grega_sobre_plom_trobada_a_Empúries_(MAC-Empúries).jpg'),
+            imageCaption: 'Carta comercial grega sobre làmina de plom (finals s. VI aC), trobada a la Neàpolis el 1985.',
+            essence: 'El document escrit de caràcter comercial més antic conservat a la Península Ibèrica, acompanyat de les cèlebres dracmes de plata que van convertir Empòrion en motor financer del nord-est.',
+            quickBullets: [
+              'Trobada el 1985 a la Neàpolis, aquesta làmina de plom enrotllada conté 14 línies en grec jònic: un comerciant dona instruccions al seu agent per comprar mercaderies a Saigantha (Sagunt) i contractar el transport.',
+              'Hi apareix el nom d’un intermediari iber, Basped- (Baspedas), que negocia amb els grecs en igualtat de condicions i rep un percentatge de benefici.',
+              'Les dracmes de plata d’Empòrion porten el cap de la nimfa Aretusa envoltat de dofins a l’anvers i el cavall alat Pegàs al revers, amb la llegenda ΕΜΠΟΡΙΤΩΝ («dels emporitans»).'
+            ],
+            curiosityTitle: 'Per què escrivien en plom… i el detall ocult al cap del cavall Pegàs!',
+            curiosityText: 'El papir egipci era car i es desfeia amb la humitat del mar; una làmina fina de plom era barata, indestructible, s’enrotllava per segellar la privacitat i es podia allisar per reescriure-hi. I a les dracmes emporitanes del segle III–II aC, mireu el cap del Pegàs amb lupa: el gravador el va convertir en una diminuta figura humana ajupida formant el musell i les orelles! Representa Crisaor, el germà mitològic nascut juntament amb Pegàs de la sang de Medusa.',
+            deepContext: 'Aquestes dues peces desmunten la visió simplista del comerç antic. La carta demostra l’existència de xarxes complexes de cabotatge entre Empòrion, Sagunt i el món ibèric ja al segle VI aC, amb crèdits, comissions i socis indígenes. Al seu torn, les dracmes d’Empòrion van tenir tant de prestigi per la puresa de la seva plata que els ibers les van imitar massivament i fins i tot Roma les va aprofitar per pagar tropes durant la Segona Guerra Púnica.',
+            howToSpot: 'A les vitrines de comerç i moneda de la secció grega: busqueu una placa grisa estreta i allargada amb línies molt fines gravades a punxó, i al costat les vitrines amb il·luminació puntual de les monedes de plata.',
+            photoQuery: 'MAC Empuries carta de plom Emporion dracma Pegas'
+          },
+          {
+            num: 12,
+            title: 'Epígraf de Numas, Ceràmica Àtica i Vida Quotidiana',
+            period: 'Segles VI aC – II dC',
+            image: wikiImg('Inscripcio-de-Numas_slider_big.jpg'),
+            imageCaption: 'Inscripció bilingüe (grec i llatí) del comerciant alexandrí Numas, procedent del Serapeion.',
+            essence: 'El conjunt d’objectes que connecta les ruïnes de pedra amb les persones reals: la dedicatòria bilingüe del Serapeion, vaixella atenesa de luxe, terracotes populars i l’altar domèstic de la Casa de l’Ara del Gall.',
+            quickBullets: [
+              'Inscripció de Numas (s. I aC): peça clau que enllaça directament amb la Parada 3 (Serapeion), gravada en grec i en llatí per certificar que un comerciant d’Alexandria va pagar el temple d’Isis i Serapis.',
+              'Ceràmica àtica importada d’Atenes: cràters per barrejar vi amb aigua, copes kylix i lècits de perfums que permeten datar amb precisió cada estrat arqueològic.',
+              'Objectes del dia a dia: la cèlebre figureta de terracota del forner grec amb la seva pala de panets, daus d’os, ungüentaris de vidre, exvots mèdics i l’altar pintat (lararium) amb serps i un gall procedent de la Domus 2B.'
+            ],
+            curiosityTitle: 'Com datar ceràmica grega d’un sol cop d’ull',
+            curiosityText: 'Davant les vitrines ateneses hi ha una regla infal·lible: si els personatges són negres sobre fons vermell fang, és ceràmica de «figures negres» (més antiga, s. VI aC). Si el fons és negre brillant i les figures queden en color vermell, és de «figures vermelles» (més moderna, s. V–IV aC), una revolució tècnica que va permetre pintar amb pinzell fi músculs, plecs de roba i mirades.',
+            deepContext: 'Fixeu-vos especialment en l’altar domèstic pintat (l’Ara del Gall) abans de sortir del museu: prové directament de la Domus 2B que visitareu d’aquí a 10 minuts a la Ciutat Romana (Parada 14). Les dues serps pintades (els Agathodaimones o genis protectors de la llar) i el gall (animal consagrat als déus domèstics i a Asclepi) mostren la fusió íntima entre superstició grega i religió familiar romana.',
+            howToSpot: 'Repartits entre les vitrines de la Neàpolis i la transició cap a la sala romana. La llosa de Numas destaca per tenir les dues llengües apilades; no passeu de llarg el forner amb els panets ni el petit altar pintat.',
+            photoQuery: 'MAC Empuries inscripcio Numas ceramica atica forner terracota'
+          }
+        ]
+      },
+      {
+        id: 'bloc-romana',
+        badge: 'BLOC 3 · ~45 MINUTS',
+        title: '🦅 La Ciutat Romana (Emporiae)',
+        subtitle: '22,5 hectàrees en quadrícula perfecta dalt del turó (750 × 300 m). Construïda sobre el campament militar republicà del s. II aC; el 75% continua sense excavar.',
+        accent: 'terracotta',
+        stops: [
+          {
+            num: 13,
+            title: 'La Domus 1 (Casa dels Mosaics o Casa Villanueva)',
+            period: 'Segles I aC – I dC · ~3.000 m²',
+            image: wikiImg('57_Empúries,_ciutat_romana,_atri_de_la_casa_dels_Mosaics,_o_domus_1.jpg'),
+            imageCaption: 'Atri tetràstil amb l’estany central (impluvium) i paviments de mosaic de la Domus 1.',
+            essence: 'Una mansió aristocràtica romana de gairebé 3.000 m² situada a primera línia del turó amb vistes privilegiades al Golf de Roses i a la Neàpolis.',
+            quickBullets: [
+              'Organització canònica romana: vestíbul d’entrada, atri amb quatre columnes i impluvium central (estany que recollia la pluja cap a la cisterna subterrània), despatx (tablinum) i sales de banquet (triclinia).',
+              'A la banda est s’obre un jardí monumental porticat (peristil) amb una piscina ornamental (nimfeu) i mirador sobre el mar.',
+              'Conserva in situ una col·lecció excepcional de mosaics geomètrics en blanc i negre (opus tessellatum) i paviments d’opus signinum.'
+            ],
+            curiosityTitle: 'Un «pelotazo» urbanístic en plena Pax Romana',
+            curiosityText: 'Aquesta casa es va ampliar tant al segle I dC que el seu propietari va acabar envaint un carrer públic i construint el seu jardí privat i la seva galeria-mirador literalment A SOBRE de la muralla defensiva est de la ciutat! Això només va ser possible perquè, sota la pau imperial d’August i els seus successors, la muralla havia quedat obsoleta i les elits locals compraven o usurpaven el sòl defensiu per tenir millors vistes.',
+            deepContext: 'La domus romana no era només un habitatge: era un escenari de poder polític. Cada matí tenia lloc la «salutatio», quan els clients del paterfamilias entraven a l’atri per saludar el patró i demanar favors a canvi de suport electoral. L’eix visual des de la porta d’entrada travessava l’atri i el tablinum fins al jardí del fons expressament per exhibir riquesa i autoritat des del primer segon.',
+            howToSpot: 'Tot just pujar el camí que surt del Museu cap a la Ciutat Romana, és el primer gran conjunt residencial a mà esquerra (vora el marge que dona al mar), envoltat de passarel·les elevades sobre els mosaics.',
+            photoQuery: 'Empuries Domus 1 ciutat romana mosaics atri'
+          },
+          {
+            num: 14,
+            title: 'La Domus 2B (Casa de l’Ara del Gall) i les Termes Públiques',
+            period: 'Segles I aC – II dC',
+            image: wikiImg("46_Empúries,_ciutat_romana,_mosaic_de_la_casa_de_l'Ara_del_Gall,_o_domus_2B.jpg"),
+            imageCaption: 'Paviments de mosaic de la Domus 2B (Casa de l’Ara del Gall).',
+            essence: 'Una segona gran residència patrícia (connectada amb l’altar pintat del Museu) i, tot seguit, les Termes Públiques: el centre d’higiene, esport i vida social d’Emporiae.',
+            quickBullets: [
+              'La Domus 2B (o Casa de l’Ara del Gall) rep aquest nom per l’altar domèstic pintat (lararium) trobat al seu interior i exposat al Museu (Parada 12). També disposa de gran atri, peristil, mosaics i cisternes.',
+              'Les Termes Públiques segueixen el circuit clàssic romà: vestidor (apodyterium), sala freda (frigidarium), tèbia (tepidarium) i calenta (caldarium).',
+              'A tot aquest sector es pot apreciar l’urbanisme ortogonal perfecte: carrers rectilinis (Cardo nord-sud i Decumanus est-oest) que dividien la ciutat en illes regulars (insulae) de 35 × 70 metres.'
+            ],
+            curiosityTitle: 'Calefacció per terra radiant (hipocaust) i higiene sense sabó',
+            curiosityText: 'Per escalfar el caldarium, els esclaus encenien un forn exterior (praefurnium) i l’aire ardent circulava per sota el paviment, que reposava sobre centenars de pilarets de maó (suspensurae), i pujava per càmeres buides dins les parets. El terra arribava a cremar tant que calia portar sandàlies de sola de fusta! A més, els romans no feien servir sabó: s’untaven el cos d’oli d’oliva perfumat i es raspaven la brutícia i la suor amb una espàtula corba de metall (estrígil).',
+            deepContext: 'Sota els nivells d’aquestes grans cases i de la meitat nord de la Ciutat Romana, les excavacions han confirmat l’existència del praesidium (campament militar republicà del s. II aC), vinculat a les campanyes de Cató (195 aC) i a les guerres celtibèriques. Quan cap al 100 aC es va decidir fundar la ciutat civil, es va arrasar el campament militar però se’n va heretar la geometria estricta dels carrers.',
+            howToSpot: 'Caminant cap al sud des de la Domus 1 passareu immediatament per la Domus 2B (mosaics geomètrics i jardí ampli) i, tot girant lleugerament cap al centre/oest en direcció al Fòrum, pel complex de les termes.',
+            photoQuery: 'Empuries Domus 2B Casa Ara del Gall termes ciutat romana'
+          },
+          {
+            num: 15,
+            title: 'El Fòrum Romà, la Basílica i el Criptopòrtic',
+            period: 'Segles I aC – I dC (reforma d’August)',
+            image: wikiImg('84_Empúries,_ciutat_romana,_reconstrucció_de_les_columnes_del_fòrum.jpg'),
+            imageCaption: 'Columnata restituïda i espai monumental del Fòrum de la Ciutat Romana.',
+            essence: 'El quilòmetre zero polític, religiós, judicial i comercial d’Emporiae: una plaça gegantina equivalent a quatre illes de cases senceres, al punt d’encreuament del Cardo i el Decumanus.',
+            quickBullets: [
+              'Al nord, sobre un podi elevat: el gran temple dedicat a la Tríada Capitolina (Júpiter, Juno i Minerva), flanquejat per petits temples secundaris.',
+              'A la banda est: la Basílica (tribunal de justícia i llotja de contractes mercantils) i la Cúria (seu del senat municipal, els decurions).',
+              'Tancant la plaça per tres costats: el Criptopòrtic (galeria semisoterrada que anivellava el pendent del turó i servia de magatzem/passeig fresc) i una filera de botigues (tabernae) al sud.'
+            ],
+            curiosityTitle: 'Per què les esglésies s’anomenen «basíliques» si això era un jutjat civil?',
+            curiosityText: 'Al món romà, la basílica no tenia cap funció religiosa: era una gran sala rectangular amb columnes on els magistrats dictaven sentències i els banquers tancaven tractes a resguard de la pluja. Quan el cristianisme es va legalitzar al segle IV dC, els temples pagans no servien per reunir fidels (eren petits i foscos, només per a l’estàtua del déu), així que l’Església va adoptar el model espaiós i lluminós de les basíliques judicials romanes.',
+            deepContext: 'El Fòrum es va construir originalment cap al 100 aC, però en època d’August (quan Emporiae obté l’estatut de municipium) va ser reformat integralment: s’hi van afegir la basílica, la cúria, el criptopòrtic i nombrosos pedestals d’estàtues honorífiques d’emperadors i notables locals. Des del centre de la plaça, mireu cap a l’oest (pineda i camps): tota aquella extensió amaga encara carrers, cases i edificis públics intactes sota el subsol.',
+            howToSpot: 'La gran plaça rectangular oberta al centre geogràfic del recinte romà, marcada pel podi del temple al nord, les columnes restituïdes de l’ambulacre/pòrtic i la línia de botigues al sud.',
+            photoQuery: 'Empuries Forum roma criptoportic basilica columnes'
+          },
+          {
+            num: 16,
+            title: 'La Muralla Sud, la Porta amb Solcs de Carros i l’Amfiteatre',
+            period: 'Segle I aC (muralla) · Segle I dC (amfiteatre)',
+            image: wikiImg('Roman_Wall_-_Empúries_2005-03-27.jpg'),
+            imageCaption: 'Muralla sud de la Ciutat Romana amb sòcol megalític i alçat de formigó romà (opus caementicium).',
+            essence: 'El tancament monumental de la ciutat cap al sud: una muralla que combina tradició megalítica i enginyeria de formigó romà, amb la porta principal encara marcada pel trànsit de carros, i els edificis d’espectacles a fora.',
+            quickBullets: [
+              'La muralla té una base de blocs gegantins de pedra calcària (dissenyada per impressionar i resistir ariets) coronada per un mur compacte d’opus caementicium (formigó romà).',
+              'A la Porta Sud, custodiada per dues torres, el paviment de roca conserva gravats els solcs profunds de les rodes ferrades dels carros que hi entraven i sortien cada dia.',
+              'Tot just a l’exterior (extramurs): les restes de l’Amfiteatre (espectacles de gladiadors i caceres de feres per a uns 3.000 espectadors) i la Palestra (gimnàs a l’aire lliure).'
+            ],
+            curiosityTitle: 'Un amfiteatre «híbrid» i la lògica d’ubicar-lo fora muralles',
+            curiosityText: 'A diferència del Colosseu o l’amfiteatre de Tàrraco, el d’Empúries era modest i pràctic: només la base de l’arena i les primeres files eren de pedra, mentre que la graderia superior era de fusta! Com a moltes ciutats romanes, es va construir fora muralles per tres motius: terreny barat i disponible, facilitar l’arribada de públic de tota la comarca i evitar aldarulls multitudinaris dins la ciutat (a Pompeia, l’any 59 dC, una baralla entre aficions a l’amfiteatre va acabar en massacre i el Senat el va clausurar 10 anys!).',
+            deepContext: 'La Porta Sud era la connexió directa d’Emporiae amb el ramal que enllaçava amb la Via Augusta (l’autopista que unia Roma amb Cadis passant per Girona, Barcelona i Tarragona). Fixeu-vos en la distància entre els dos solcs de carro del llindar: l’amplada d’eix estandarditzada dels carros romans (~1,40 m) va acabar marcant les roderes de camins per tot Europa durant segles.',
+            howToSpot: 'A l’extrem sud de la Ciutat Romana: muralla rectilínia grisenca molt ben conservada. Creueu l’obertura central (mireu a terra per veure les roderes dels carros) i just a fora trobareu l’òval de l’amfiteatre i el rectangle de la palestra.',
+            photoQuery: 'Empuries muralla romana porta sud solcs carros amfiteatre'
+          }
+        ]
+      },
+      {
+        id: 'bloc-exterior',
+        badge: 'BLOC 4 · ACCÉS LLIURE EXTERIOR · ~30 MINUTS',
+        title: '⚓ El Moll Hel·lenístic i la Palaiàpolis',
+        subtitle: 'Fora del recinte tancat, seguint el passeig marítim cap al nord fins a Sant Martí d’Empúries. Tanca el cercle cronològic allà on va començar tot fa 2.600 anys.',
+        accent: 'olive',
+        stops: [
+          {
+            num: 17,
+            title: 'El Moll Hel·lenístic (Platja del Moll Grec)',
+            period: 'Segle I aC · 82 m de llargada × 6 m d’alçada',
+            image: wikiImg('Platja_del_Moll_Grec.jpg'),
+            imageCaption: 'L’espigó monumental de 82 metres del Moll Hel·lenístic sobre la sorra de la platja.',
+            essence: 'Una obra titànica d’enginyeria portuària antiga: un dic de 82 metres que protegia l’entrada del port natural d’Empúries dels temporals de llevant i tramuntana.',
+            quickBullets: [
+              'Tot i conèixer-se popularment com a «Moll Grec» o «Hel·lenístic», les excavacions daten la seva construcció principal al segle I aC, ja amb tècnica d’enginyeria romana.',
+              'Està fet amb opus caementicium hidràulic (formigó amb cendra volcànica —putzolana— importada de la badia de Nàpols), capaç de forjar i endurir-se directament sota l’aigua del mar.',
+              'Avui queda encallat a la sorra de la platja, però a l’antiguitat sortia mar endins tancant la bocana de la badia entre la Neàpolis i l’illa de Sant Martí.'
+            ],
+            curiosityTitle: 'Per què el formigó marí romà dura 2.000 anys i el modern s’esquerda en 50?',
+            curiosityText: 'Estudis recents del MIT i la Universitat de Utah han desxifrat el secret d’aquests molls: el formigó modern d’acer es rovella i es trenca amb la salinitat marina; en canvi, quan l’aigua salada s’infiltra dins el formigó romà fet amb calç viva i cendra volcànica, provoca una reacció química que fa créixer cristalls minerals nous (tobermorita) dins les microesquerdes, reforçant l’estructura segle rere segle. És un formigó que s’autocura.',
+            deepContext: 'Atureu-vos a la vora del moll i mireu cap a l’interior (cap als pins que separen el recinte arqueològic de Sant Martí): tota aquella depressió plena de sorra era el port antic. La colmatació progressiva d’aquest port pels sediments fluvials va ser un dels factors clau —juntament amb els canvis comercials de l’Imperi— que va fer perdre importància estratègica a Empúries a partir del segle III dC.',
+            howToSpot: 'Sortint del recinte del MAC Empúries cap al passeig marítim i caminant direcció nord (cap a Sant Martí), el trobareu de seguida a mà dreta, massís i inconfusible damunt la sorra de la Platja del Moll Grec.',
+            photoQuery: 'Moll Hellenistic Empuries platja Moll Grec'
+          },
+          {
+            num: 18,
+            title: 'Sant Martí d’Empúries — L’Antiga Palaiàpolis',
+            period: 's. VI aC (fundació grega) · Edat Mitjana (nucli actual)',
+            image: wikiImg("Sant_Martí_d'Empúries.JPG"),
+            imageCaption: 'Nucli emmurallat i església gòtica de Sant Martí d’Empúries, sobre l’antiga illa de la Palaiàpolis.',
+            essence: 'El punt zero de la història d’Empúries: un antic illot costaner on els grecs foceus van establir el primer assentament estable de la Península Ibèrica cap al 580 aC, i que mai més no va deixar d’estar habitat.',
+            quickBullets: [
+              'Els foceus van triar aquest promontori perquè era una illa separada de terra ferma per un braç d’aigua: posició ideal per comerciar amb els indígets amb màxima seguretat defensiva.',
+              'Al punt més alt —on avui s’alça l’església gòtica de Sant Martí (1507)— s’hi aixecava l’antic temple d’Àrtemis Efèsia, deessa patrona dels navegants foceus.',
+              'Després de l’abandó de les ciutats clàssiques al s. III dC, la vida es va concentrar aquí: seu del bisbat visigòtic, muralles carolíngies i primera capital del Comtat medieval d’Empúries.'
+            ],
+            curiosityTitle: '3.000 anys d’història apilats en 12 capes sota la plaça Major',
+            curiosityText: 'Quan a finals dels anys 90 es va excavar el subsòl de la plaça de l’església de Sant Martí abans de pavimentar-la, els arqueòlegs hi van trobar una autèntica «lasanya» històrica de 12 fases superposades sense interrupció: cabanes del Bronze Final (s. IX aC), cases gregues arcaiques, fonaments del temple d’Àrtemis, muralles tardoromanes, necròpolis visigòtiques i el castell dels comtes d’Empúries.',
+            deepContext: 'El nucli conserva les muralles medievals, un mirador panoràmic sobre tot el Golf de Roses (al fons nord-est, a l’altra banda de la badia, s’hi veu Roses, l’antiga colònia grega germana de Rhode) i l’altar preromànic de marbre a l’interior de l’església (datat del 926 dC, tallat reaprofitant una peça clàssica!). És el tancament perfecte del cercle: de la Neàpolis al cim romà, i d’allà a l’illot originari on va començar el contacte entre Grècia i la Península.',
+            howToSpot: 'A 5–8 minuts caminant cap al nord pel passeig d’Empúries des del Moll Grec. Pugeu pels carrers empedrats fins a la plaça de l’església de Sant Martí i el mirador costaner.',
+            photoQuery: 'Sant Marti d Empuries Palaiapolis plaça esglesia'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. GLOSSARI CLÀSSIC
+    // =========================================================================
+    const GLOSSARY_DATA = [
+      { term: 'Palaiàpolis vs. Neàpolis', def: '«Ciutat Vella» (l’antic illot de Sant Martí, fundat cap al 580 aC) i «Ciutat Nova» (el recinte grec de 4 ha a terra ferma, fundat cap al 550 aC).' },
+      { term: 'Foceus, Massàlia i Rhode', def: 'Els colons venien de Focea (Àsia Menor / actual Turquia) via la seva gran colònia de Massàlia (Marsella). A l’altra punta del golf van fundar també Rhode (Roses).' },
+      { term: 'Indígets (Indika)', def: 'Tribu ibèrica que habitava l’actual Empordà. Mantenia una relació d’intercanvi comercial estret i regulat amb els grecs d’Empòrion.' },
+      { term: 'Dípolis', def: '«Ciutat doble»: terme que feien servir Estrabó i Titus Livi per descriure la convivència de dues comunitats separades per una muralla interior a Empúries.' },
+      { term: 'Àgora vs. Fòrum', def: 'La plaça cívica central: Àgora en el món grec (més oberta i orgànica); Fòrum en el món romà (més monumental, simètric i lligat al culte oficial).' },
+      { term: 'Stoa (Estoa)', def: 'Pòrtic cobert amb columnes típic de les places gregues per a comerç, passeig i reunions. Origen del terme «estoicisme».' },
+      { term: 'Opus Signinum', def: 'Morter hidràulic impermeable de color rosat (calç + sorra + ceràmica picada). Fonamental a cisternes, piques de salaó i paviments domèstics.' },
+      { term: 'Opus Caementicium', def: 'Formigó romà. Combinat amb cendra volcànica (putzolana), permetia construir estructures submarines com el Moll Hel·lenístic.' },
+      { term: 'Opus Vermiculatum', def: 'Mosaic d’alta precisió amb tessel·les d’1–2 mm capaces d’imitar pinzellades pictòriques (com el Sacrifici d’Ifigenia).' },
+      { term: 'Atri, Impluvium i Peristil', def: 'L’atri era el pati d’entrada de la domus romana amb l’impluvium (estany de pluja) al mig; el peristil era el jardí privat interior envoltat de columnes.' },
+      { term: 'Cardo i Decumanus', def: 'Els dos eixos principals perpendiculars d’una ciutat romana: Cardo (nord-sud) i Decumanus (est-oest), que es creuen al Fòrum.' },
+      { term: 'Hipocaust', def: 'Sistema romà de calefacció per terra radiant a les termes: aire calent d’un forn circulant sota el paviment suspès sobre pilarets de maó.' },
+      { term: 'Gàrum', def: 'Salsa fermentada de vísceres de peix blau i sal, molt apreciada a tota la Mediterrània antiga.' }
+    ];
+
+    // =========================================================================
+    // 4. ESTAT I PERSISTÈNCIA
+    // =========================================================================
+    const STORAGE_KEY = 'empuries_guide_visited_v2';
+    const MODE_KEY = 'empuries_guide_mode_v2';
+    let visitedStops = new Set();
+    let currentMode = 'study'; // 'study' (Complet) | 'live' (Directe)
+    let resetPending = false;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr)) visitedStops = new Set(arr);
+        }
+        const savedMode = localStorage.getItem(MODE_KEY);
+        if (savedMode === 'live' || savedMode === 'study') {
+          currentMode = savedMode;
+        }
+      } catch (e) {
+        console.warn('No s’ha pogut llegir localStorage:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...visitedStops]));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 5. RENDERITZAT LÍNIA DEL TEMPS
+    // =========================================================================
+    function renderTimeline(filter = 'all') {
+      const container = document.getElementById('timeline-container');
+      const items = filter === 'all' ? TIMELINE_DATA : TIMELINE_DATA.filter(i => i.era === filter);
+
+      const eraColors = {
+        grec: 'bg-aegean-700 text-white',
+        roma: 'bg-terracotta-500 text-white',
+        post: 'bg-olive-600 text-white'
+      };
+      const dotColors = {
+        grec: 'bg-aegean-600 ring-aegean-600/20',
+        roma: 'bg-terracotta-500 ring-terracotta-500/20',
+        post: 'bg-olive-600 ring-olive-600/20'
+      };
+
+      container.innerHTML = items.map(item => `
+        <div class="relative">
+          <span class="absolute -left-[27px] sm:-left-[31px] top-1.5 w-3.5 h-3.5 rounded-full ${dotColors[item.era]} ring-4"></span>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${eraColors[item.era]}">${item.date}</span>
+            <h4 class="font-bold text-slate-900 text-sm sm:text-[15px]">${item.title}</h4>
+          </div>
+          <p class="text-[13.5px] sm:text-sm text-slate-700 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function filterTimeline(era) {
+      renderTimeline(era);
+      document.querySelectorAll('.tl-btn').forEach(btn => {
+        const active = btn.dataset.tlFilter === era;
+        btn.className = active
+          ? 'tl-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-aegean-700 text-white transition'
+          : 'tl-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sand-100 text-slate-700 hover:bg-sand-200 transition';
+      });
+    }
+
+    // =========================================================================
+    // 6. RENDERITZAT DE LES 18 PARADES (AMB FOTOS INCRUSTADES I ZERO GUIÓ)
+    // =========================================================================
+    function renderStops() {
+      const root = document.getElementById('stops-root');
+
+      const accentStyles = {
+        aegean: {
+          badge: 'bg-aegean-600/10 text-aegean-800',
+          numBg: 'bg-aegean-700 text-white',
+          essenceBorder: 'border-aegean-600',
+          bulletDot: 'text-aegean-600'
+        },
+        amber: {
+          badge: 'bg-amber-100 text-amber-900',
+          numBg: 'bg-amber-600 text-white',
+          essenceBorder: 'border-amber-500',
+          bulletDot: 'text-amber-600'
+        },
+        terracotta: {
+          badge: 'bg-terracotta-100 text-terracotta-600',
+          numBg: 'bg-terracotta-600 text-white',
+          essenceBorder: 'border-terracotta-500',
+          bulletDot: 'text-terracotta-500'
+        },
+        olive: {
+          badge: 'bg-olive-100 text-olive-600',
+          numBg: 'bg-olive-600 text-white',
+          essenceBorder: 'border-olive-600',
+          bulletDot: 'text-olive-600'
+        }
+      };
+
+      root.innerHTML = ROUTE_SECTIONS.map(section => {
+        const st = accentStyles[section.accent];
+        return `
+          <section id="${section.id}" class="scroll-mt-28 space-y-5">
+            <!-- Capçalera de Bloc -->
+            <div class="pt-1">
+              <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase ${st.badge} mb-1.5">
+                ${section.badge}
+              </span>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">${section.title}</h3>
+              <p class="text-sm text-slate-600 mt-1 leading-relaxed">${section.subtitle}</p>
+            </div>
+
+            <!-- Targetes de parada -->
+            <div class="space-y-6">
+              ${section.stops.map(stop => {
+                const isDone = visitedStops.has(stop.num);
+                const photoUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(stop.photoQuery)}`;
+                const safeCaption = stop.imageCaption.replace(/'/g, "\\'");
+                const safeTitle = stop.title.replace(/'/g, "\\'");
+
+                return `
+                  <article id="stop-${stop.num}" class="stop-card scroll-mt-28 bg-white rounded-3xl border ${isDone ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-sand-200'} shadow-sm overflow-hidden transition-all">
+
+                    <!-- FOTO REAL INCRUSTADA (toca per ampliar) -->
+                    <div class="relative aspect-[16/10] w-full bg-sand-200 overflow-hidden cursor-zoom-in group"
+                         onclick="openLightbox('${stop.image}', '${stop.num}. ${safeTitle} — ${safeCaption}')">
+                      <img src="${stop.image}"
+                           alt="${stop.title}"
+                           loading="lazy"
+                           onerror="handleImgError(this, '${stop.num}. ${safeTitle}')"
+                           class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                      <!-- Degradat suau per llegibilitat de les etiquetes sobre la foto -->
+                      <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/55 to-transparent pointer-events-none"></div>
+                      <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 to-transparent pointer-events-none"></div>
+
+                      <!-- Número de parada -->
+                      <div class="absolute top-3 left-3 flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-xl ${st.numBg} text-xs font-bold shadow">
+                          Parada ${stop.num}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-xl bg-black/55 backdrop-blur-sm text-white text-[11px] font-medium">
+                          ${stop.period}
+                        </span>
+                      </div>
+
+                      <!-- Botó marcar vista sobre la cantonada superior dreta -->
+                      <button onclick="event.stopPropagation(); toggleVisited(${stop.num})" id="check-btn-${stop.num}"
+                        class="absolute top-3 right-3 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 shadow-md no-print ${isDone ? 'bg-emerald-600 text-white' : 'bg-white/95 text-slate-800 hover:bg-white'}"
+                        aria-label="Marcar parada ${stop.num} com a vista">
+                        <span>${isDone ? '✓' : '○'}</span>
+                        <span>${isDone ? 'Feta' : 'Marcar'}</span>
+                      </button>
+
+                      <!-- Peu de foto + indicador zoom -->
+                      <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2 text-white">
+                        <p class="text-[11px] sm:text-xs text-white/95 line-clamp-1 drop-shadow">${stop.imageCaption}</p>
+                        <span class="shrink-0 px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-sm text-[10px] font-semibold">🔍 Ampliar</span>
+                      </div>
+                    </div>
+
+                    <!-- COS DE LA TARGETA -->
+                    <div class="p-4 sm:p-6 space-y-4">
+                      <!-- Títol -->
+                      <h4 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+                        ${stop.title}
+                      </h4>
+
+                      <!-- Què és (L'essencial, directe i natural) -->
+                      <div class="bg-sand-50 border-l-4 ${st.essenceBorder} px-3.5 py-3 rounded-r-2xl">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">🎯 Què estàs veient</div>
+                        <p class="text-[14.5px] sm:text-[15px] text-slate-800 font-medium leading-relaxed">${stop.essence}</p>
+                      </div>
+
+                      <!-- Dades clau -->
+                      <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">📌 Dades clau</div>
+                        <ul class="space-y-2 text-[14.5px] sm:text-[15px] text-slate-800">
+                          ${stop.quickBullets.map(b => `
+                            <li class="flex items-start gap-2.5">
+                              <span class="${st.bulletDot} font-bold mt-0.5 shrink-0">▪</span>
+                              <span class="leading-relaxed">${b}</span>
+                            </li>
+                          `).join('')}
+                        </ul>
+                      </div>
+
+                      <!-- Dada curiosa destacada -->
+                      <div class="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border border-amber-200/90 p-4">
+                        <div class="text-xs font-bold text-amber-900 mb-1">
+                          ✨ DADA CURIOSA · ${stop.curiosityTitle}
+                        </div>
+                        <p class="text-[14px] sm:text-[14.5px] text-amber-950/90 leading-relaxed">${stop.curiosityText}</p>
+                      </div>
+
+                      <!-- Context històric i connexions (visible en Mode Complet, plegable en Mode Directe) -->
+                      <div class="deep-context-box rounded-2xl bg-slate-50 border border-slate-200/90 p-4">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-aegean-700 mb-1.5">🔗 Context històric i connexions</div>
+                        <p class="text-[14px] sm:text-[14.5px] text-slate-700 leading-relaxed">${stop.deepContext}</p>
+                      </div>
+
+                      <!-- Botó desplegable només en Mode Directe -->
+                      <button onclick="toggleStopExpand(${stop.num})" id="expand-btn-${stop.num}"
+                        class="live-expand-btn w-full py-2.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-xs font-semibold text-aegean-800 transition no-print">
+                        🔗 Obrir context i connexions (+)
+                      </button>
+
+                      <!-- Orientació visual sobre el terreny + enllaç extra -->
+                      <div class="pt-3 border-t border-sand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-xs sm:text-[13px] text-slate-600 leading-relaxed flex-1">
+                          <span class="font-bold text-slate-800">👁️ Com situar-ho:</span> ${stop.howToSpot}
+                        </div>
+                        <a href="${photoUrl}" target="_blank" rel="noopener noreferrer"
+                           class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-aegean-600/10 hover:bg-aegean-700 text-aegean-800 hover:text-white text-xs font-semibold transition no-print">
+                          <span>📷</span>
+                          <span>Més fotos</span>
+                          <span class="text-[10px]">↗</span>
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. MODES, PROGRÉS, ÍNDEX MÒBIL, GLOSSARI I LIGHTBOX
+    // =========================================================================
+    function setMode(mode, silent = false) {
+      currentMode = mode;
+      try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
+
+      const btnStudy = document.getElementById('btn-study-mode');
+      const btnLive = document.getElementById('btn-live-mode');
+
+      if (mode === 'live') {
+        document.body.classList.add('live-mode');
+        btnLive.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-terracotta-600 text-white shadow-sm';
+        btnStudy.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-aegean-800';
+        if (!silent) showToast('⚡ Mode Directe: lectura àgil sobre el terreny');
+      } else {
+        document.body.classList.remove('live-mode');
+        btnStudy.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-aegean-800 shadow-sm';
+        btnLive.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-aegean-800';
+        if (!silent) showToast('📚 Mode Complet: tot el context desplegat');
+      }
+    }
+
+    function toggleStopExpand(num) {
+      const card = document.getElementById(`stop-${num}`);
+      const btn = document.getElementById(`expand-btn-${num}`);
+      const expanded = card.classList.toggle('expanded');
+      btn.textContent = expanded ? '− Amagar context i connexions' : '🔗 Obrir context i connexions (+)';
+    }
+
+    function toggleVisited(num) {
+      if (visitedStops.has(num)) {
+        visitedStops.delete(num);
+      } else {
+        visitedStops.add(num);
+      }
+      saveProgress();
+      updateProgressUI();
+
+      const card = document.getElementById(`stop-${num}`);
+      const btn = document.getElementById(`check-btn-${num}`);
+      const isDone = visitedStops.has(num);
+
+      if (isDone) {
+        card.classList.remove('border-sand-200');
+        card.classList.add('border-emerald-400', 'ring-1', 'ring-emerald-200');
+        btn.className = 'absolute top-3 right-3 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 shadow-md no-print bg-emerald-600 text-white';
+        btn.innerHTML = '<span>✓</span><span>Feta</span>';
+      } else {
+        card.classList.remove('border-emerald-400', 'ring-1', 'ring-emerald-200');
+        card.classList.add('border-sand-200');
+        btn.className = 'absolute top-3 right-3 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 shadow-md no-print bg-white/95 text-slate-800 hover:bg-white';
+        btn.innerHTML = '<span>○</span><span>Marcar</span>';
+      }
+      renderIndexList();
+    }
+
+    function updateProgressUI() {
+      const total = 18;
+      const done = visitedStops.size;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${done}/${total}`;
+    }
+
+    function requestResetProgress() {
+      const btn = document.getElementById('reset-progress-btn');
+      if (!resetPending) {
+        resetPending = true;
+        btn.textContent = 'Confirmar reinici? Clica de nou';
+        btn.classList.add('bg-terracotta-600', 'text-white');
+        btn.classList.remove('bg-white', 'text-terracotta-600');
+        setTimeout(() => {
+          resetPending = false;
+          btn.textContent = '↺ Reiniciar progrés';
+          btn.classList.remove('bg-terracotta-600', 'text-white');
+          btn.classList.add('bg-white', 'text-terracotta-600');
+        }, 3500);
+      } else {
+        resetPending = false;
+        visitedStops.clear();
+        saveProgress();
+        renderStops();
+        renderIndexList();
+        updateProgressUI();
+        btn.textContent = '↺ Reiniciar progrés';
+        btn.classList.remove('bg-terracotta-600', 'text-white');
+        btn.classList.add('bg-white', 'text-terracotta-600');
+        showToast('Progrés reiniciat a 0/18');
+      }
+    }
+
+    // Índex ràpid mòbil (1–18)
+    function renderIndexList() {
+      const list = document.getElementById('index-list');
+      list.innerHTML = ROUTE_SECTIONS.map(sec => `
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">${sec.title}</div>
+          <div class="space-y-1.5">
+            ${sec.stops.map(s => {
+              const done = visitedStops.has(s.num);
+              return `
+                <button onclick="jumpToStop(${s.num})"
+                  class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left border transition ${done ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950' : 'bg-sand-50/70 border-sand-200/80 text-slate-800 hover:bg-sand-100'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 h-6 rounded-lg ${done ? 'bg-emerald-600 text-white' : 'bg-aegean-800 text-white'} text-xs font-bold flex items-center justify-center shrink-0">${s.num}</span>
+                    <span class="text-xs sm:text-sm font-semibold truncate">${s.title}</span>
+                  </div>
+                  <span class="text-xs shrink-0 ${done ? 'text-emerald-600 font-bold' : 'text-slate-400'}">${done ? '✓' : '→'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function jumpToStop(num) {
+      toggleIndexModal(false);
+      const target = document.getElementById(`stop-${num}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function toggleIndexModal(open) {
+      const modal = document.getElementById('index-modal');
+      if (open) {
+        renderIndexList();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Glossari
+    function renderGlossary() {
+      const list = document.getElementById('glossary-list');
+      list.innerHTML = GLOSSARY_DATA.map(g => `
+        <div class="p-3.5 rounded-2xl bg-sand-50 border border-sand-200/80">
+          <div class="font-bold text-aegean-800 text-sm">${g.term}</div>
+          <p class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${g.def}</p>
+        </div>
+      `).join('');
+    }
+
+    function toggleGlossary(open) {
+      const modal = document.getElementById('glossary-modal');
+      if (open) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Lightbox d'imatges
+    function openLightbox(src, caption) {
+      const modal = document.getElementById('lightbox-modal');
+      const img = document.getElementById('lightbox-img');
+      const cap = document.getElementById('lightbox-caption');
+      img.src = src;
+      cap.textContent = caption;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // Tecla Escape tanca modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        toggleGlossary(false);
+        toggleIndexModal(false);
+      }
+    });
+
+    // =========================================================================
+    // 8. INICIALITZACIÓ
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderTimeline('all');
+      renderStops();
+      renderIndexList();
+      renderGlossary();
+      updateProgressUI();
+      setMode(currentMode, true);
+    });
+  </script>
+</body>
+</html>
